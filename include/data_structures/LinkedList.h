@@ -61,8 +61,11 @@ public:
     int size;
     BookNode* head;
     BookNode* tail;
-
+  
     LinkedList(): head(nullptr), tail(nullptr), size(0) {}
+    //Addition: Copy protection
+    LinkedList(const LinkedList&) = delete;
+LinkedList& operator=(const LinkedList&) = delete;
 
     ~LinkedList() {
         clear();
