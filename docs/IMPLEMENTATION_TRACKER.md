@@ -98,7 +98,8 @@ Completion checklist:
 
 ## Phase 7 — Persistence and Integration
 
-- [ ] Agree and document CSV format and date format.
+- [x] Document the shared [date format](PROJECT_CONTEXT.md#date-strings).
+- [ ] Agree and document the CSV format.
 - [ ] Implement File Manager load/save operations.
 - [ ] Load data at startup.
 - [ ] Save changes when mutations occur or at defined shutdown points.

@@ -164,7 +164,8 @@ To get full marks and pass our viva defense, we must strictly respect these rule
    * Custom data structures should disable copy construction (`LinkedList(const LinkedList&) = delete;`) or implement a deep copy so passing by value doesn't cause a crash.
 4. 📄 **Agreed CSV & Formatting Standards:**  
    * **Delimiter:** Standard comma `,` (no commas allowed inside names or titles).
-   * **Date format:** `YYYY-MM-DD` (e.g., `2026-12-07`).
+   * **Date strings** use `YYYY-MM-DD` for orders and transactions, such as `2026-01-05`. For now, assume dates are supplied in this format. See the [date convention](docs/PROJECT_CONTEXT.md#date-strings).
+   * **Active flags** use `0` for Inactive and `1` for Active. See the [entity status convention](docs/PROJECT_CONTEXT.md#entity-status).
    * **Optional foreign IDs:** Use `0` when an ID is not applicable.
 
 ---

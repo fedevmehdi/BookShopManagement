@@ -12,7 +12,8 @@
  *
  * Confirmed File & Data Format Decisions:
  * - Delimiter: Standard comma (','). Text inputs must disallow or sanitize literal commas.
- * - Date format: YYYY-MM-DD (e.g. 2026-12-07).
+ * - Order and transaction dates use YYYY-MM-DD (e.g. 2026-01-05).
+ * - The active column uses 0 for Inactive and 1 for Active.
  * - Optional IDs: 0 denotes not applicable (e.g. customerId = 0 in restock transaction).
  * - Save timing: Save on every state-mutating operation (CRUD, sale, restock) and upon clean exit.
  *

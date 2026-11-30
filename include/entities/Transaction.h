@@ -40,7 +40,7 @@
  * Required behaviour:
  * - Transaction ID and book ID must be positive.
  * - Type must be one of the approved values, such as Sale or Restock.
- * - Date must use the agreed project date format.
+ * - Callers supply dates in YYYY-MM-DD format (e.g. 2026-01-05).
  * - Quantity must be positive.
  * - Unit price must be greater than or equal to zero.
  * - Total must equal quantity * unitPrice within an agreed precision tolerance.
