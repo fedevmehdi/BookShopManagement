@@ -84,6 +84,12 @@ Use `YYYY-MM-DD` for order and transaction dates in C++ records, console input a
 
 For now, assume all dates are supplied in this format.
 
+### Transaction totals
+
+Assume ordinary bookshop prices, quantities, and totals. Very large values such as `20,000,000,000` are outside the project's expected inputs.
+
+Multiply the quantity by the unit price, then round the total to two decimal places using `std::round(amount * 100)`. Because the calculation uses `double`, a half-cent value such as `1.005` can round down to `1.00`. A supplied total is valid when it rounds to the same cent as the calculated total. Display and save the total with exactly two decimal places. CSV unit prices use `std::to_string()` and can lose precision beyond six decimal places.
+
 ## 5. ADT specifications
 
 These are interface and behaviour contracts, not implementation code. Names may be adjusted for consistent C++ conventions, but the operations and behaviours should be preserved unless explicitly revised.

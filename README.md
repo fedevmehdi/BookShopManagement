@@ -166,6 +166,7 @@ To get full marks and pass our viva defense, we must strictly respect these rule
    * **Delimiter:** Standard comma `,` (no commas allowed inside names or titles).
    * **Date strings** use `YYYY-MM-DD` for orders and transactions, such as `2026-01-05`. For now, assume dates are supplied in this format. See the [date convention](docs/PROJECT_CONTEXT.md#date-strings).
    * **Active flags** use `0` for Inactive and `1` for Active. See the [entity status convention](docs/PROJECT_CONTEXT.md#entity-status).
+   * **Transaction totals** use two decimal places after multiplication. See the [rounding convention](docs/PROJECT_CONTEXT.md#transaction-totals).
    * **Optional foreign IDs:** Use `0` when an ID is not applicable.
 
 ---
