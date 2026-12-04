@@ -9,3 +9,22 @@
  * - Push completed transactions onto the Stack as newest-first history.
  * - Search history without permanently changing Stack order.
  */
+
+#pragma once
+#include "../entities/Transaction.h"
+
+class TransactionManager {
+private:
+    bool applyTransaction(const Transaction& transaction);
+
+public:
+    bool recordTransaction(const Transaction& transaction) {
+        if (!transaction.isValid()) {
+            return false;
+        }
+
+        return applyTransaction(transaction);
+    }
+
+    const Transaction* searchTransaction(int transactionId) const;
+};
