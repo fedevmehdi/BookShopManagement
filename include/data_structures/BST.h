@@ -183,7 +183,7 @@ public:
         int left = height(current->left);
         int right = height(current->right);
 
-        return 1 + max(left, right);
+        return 1 + (left > right ? left : right);
     }
 
     Node<T>* getRoot() {
@@ -203,3 +203,5 @@ public:
         root = nullptr;
     }
 };
+
+
