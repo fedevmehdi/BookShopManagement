@@ -37,3 +37,19 @@
  * - Do not perform Binary Search directly on a Linked List.
  * - Do not use std::sort or other STL sorting/algorithm substitutes.
  */
+
+#pragma once
+
+#include "LinkedList.h"
+
+// Selection Sort
+void selectionSortById(Book* array[], int size);
+void selectionSortByTitle(Book* array[], int size);
+void selectionSortByPrice(Book* array[], int size);
+
+// Linear Search
+int linearSearch(Book* array[], int size, int key);
+Book* linearSearch(LinkedList& list, int key);
+
+// Binary Search (array must be sorted by Book ID)
+int binarySearch(Book* array[], int size, int key);
