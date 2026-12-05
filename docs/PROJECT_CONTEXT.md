@@ -27,6 +27,12 @@ Work incrementally: implement each module, test it independently, and then integ
 
 Transaction is a history record in addition to the five primary entities (Book, Customer, Supplier, Employee, Order).
 
+### Entity status
+
+- Books, customers, suppliers, and employees use a `bool active` field. Use **Inactive** for `false` (CSV `0`) and **Active** for `true` (CSV `1`).
+- Orders use `OrderStatus` with `Pending = 0`, `Completed = 1`, and `Cancelled = 2`. A pending order can be completed or cancelled.
+- Methods that report whether an operation succeeded use `false` for failure and `true` for success.
+
 ### Main features
 - CRUD operations: add, update, delete, search, and display.
 - Sales with stock validation and stock reduction.
@@ -70,7 +76,19 @@ Verify implementation and test evidence against the requirements; do not assume 
 Managers or system-level services coordinate operations and enforce business rules. The main system should coordinate modules rather than contain every implementation detail.
 
 ### Persistence
-A centralized File Manager is proposed. Data files are proposed as text/CSV files. Exact CSV escaping, date format, and save strategy must be confirmed before implementation.
+A centralized File Manager is proposed. Data files are proposed as text/CSV files. Exact CSV escaping and save strategy must be confirmed before implementation.
+
+### Date strings
+
+Use `YYYY-MM-DD` for order and transaction dates in C++ records, console input and display, date searches, and CSV files. Use a four-digit year and two digits each for the month and day. For example, January 5, 2026 is `2026-01-05`.
+
+For now, assume all dates are supplied in this format.
+
+### Transaction totals
+
+Assume ordinary bookshop prices, quantities, and totals. Very large values such as `20,000,000,000` are outside the project's expected inputs.
+
+Multiply the quantity by the unit price, then round the total to two decimal places using `std::round(amount * 100)`. Because the calculation uses `double`, a half-cent value such as `1.005` can round down to `1.00`. A supplied total is valid when it rounds to the same cent as the calculated total. Display and save the total with exactly two decimal places. CSV unit prices use `std::to_string()` and can lose precision beyond six decimal places.
 
 ## 5. ADT specifications
 
@@ -262,6 +280,18 @@ Use consistent safe-operation contracts. Operations that may fail due to an empt
 - Keep code beginner-friendly and explainable in the viva.
 - Avoid unnecessary complexity and feature creep.
 
+## 8.1 Header-only module layout
+
+Keep each module's interface and implementation together in its corresponding
+header under `include/`. This applies to data structures, entities, managers,
+services, and sorting/searching utilities. Define class methods inside the class
+where practical; any non-template function defined in a header must be `inline`
+to avoid duplicate definitions when multiple files include it. Template
+implementations belong in headers.
+
+`src/main.cpp` is the application's only source file; all module code belongs
+in headers.
+
 ## 9. Project structure (Phase 1–2 only)
 
 Create these folders and files now; files can initially be empty:
@@ -279,8 +309,7 @@ BookShopManagement/
 │       └── SortingSearching.h
 │
 ├── src/
-│   ├── main.cpp
-│   └── SortingSearching.cpp
+│   └── main.cpp
 │
 ├── tests/
 │   ├── testLinkedList.cpp
@@ -297,8 +326,8 @@ BookShopManagement/
 ```
 
 **Folder responsibilities:**
-- `include/data_structures/`: ADT headers and implementations (templates generally remain in headers).
-- `src/`: main program and non-template implementation files.
+- `include/`: each module's interface and implementation in one header.
+- `src/`: application entry point (`main.cpp`); module implementations are not placed here.
 - `tests/`: independent tests.
 - `data/`: files to be introduced in later phases.
 
@@ -447,7 +476,6 @@ These are proposals, not immutable facts:
 - [ ] Pending-order policy when front order cannot be fulfilled.
 - [ ] Cancellation handling and Queue cleanup.
 - [ ] CSV format and escaping.
-- [ ] Date format.
 - [ ] ID generation versus manual IDs.
 - [ ] Sorting keys and display behaviour.
 - [ ] Instructor's interpretation of class-count requirements.
