@@ -14,8 +14,15 @@
 
 class OrderManager {
 private:
-    bool insertOrder(const Order& order);
-    bool applyOrderUpdate(Order& existing, const Order& updated);
+    bool insertOrder(const Order& order) {
+        // TODO Store a validated order.
+        // Return whether the order was stored successfully.
+        // Keep newly created pending orders in FIFO order.
+    }
+    bool applyOrderUpdate(Order& existing, const Order& updated) {
+        // TODO Apply a validated update if the status rules allow it.
+        // Keep the pending queue consistent and report success.
+    }
 
 public:
     bool createOrder(const Order& order) {
@@ -38,7 +45,14 @@ public:
         return applyOrderUpdate(*existing, updated);
     }
 
-    bool cancelOrder(int orderId);
-    Order* searchOrder(int orderId);
-    void displayAll() const;
+    bool cancelOrder(int orderId) {
+        // TODO Mark a pending order as cancelled so it cannot be fulfilled.
+        // Return whether the order was cancelled.
+    }
+    Order* searchOrder(int orderId) {
+        // TODO Find the order by ID. Return nullptr if the ID is missing.
+    }
+    void displayAll() const {
+        // TODO Display all orders and their current statuses.
+    }
 };

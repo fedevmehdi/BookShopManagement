@@ -24,19 +24,26 @@
  */
 
 #pragma once
+#include "../data_structures/LinkedList.h"
 #include "../entities/Supplier.h"
 
 class SupplierManager {
 private:
-    void insertSupplier(const Supplier& supplier);
+    LinkedList<Supplier> suppliers;
 
 public:
+    SupplierManager(){};
+    // Disable copy constructor
+    SupplierManager(const SupplierManager&) = delete;
+    // Disable assignment constructor
+    SupplierManager& operator=(const SupplierManager&) = delete;
+
     bool addSupplier(const Supplier& supplier) {
         if (!supplier.isValid() || searchSupplier(supplier.getSupplierId()) != nullptr) {
             return false;
         }
 
-        insertSupplier(supplier);
+        suppliers.insertAtBeginning(supplier);
         return true;
     }
 
@@ -53,9 +60,35 @@ public:
         return true;
     }
 
-    bool deleteSupplier(int supplierId);
-    Supplier* searchSupplier(int supplierId);
-    void displayAll() const;
-    void displayActiveOnly() const;
-    int getCount() const;
+    bool deleteSupplier(int supplierId) {
+        Supplier* existing = searchSupplier(supplierId);
+        if (existing == nullptr) {
+            return false;
+        }
+
+        existing->setActive(false);
+        return true;
+    }
+    
+    Supplier* searchSupplier(int supplierId) {
+        return suppliers.findIf([supplierId](const Supplier& supplier) {
+            return supplier.getSupplierId() == supplierId;
+        });
+    }
+
+    void displayAll() const {
+        suppliers.forEach([](const Supplier& supplier) {
+            supplier.display();
+        });
+    }
+    void displayActiveOnly() const {
+        suppliers.forEach([](const Supplier& supplier) {
+            if (supplier.isActive()) {
+                supplier.display();
+            }
+        });
+    }
+    int getCount() const {
+        return suppliers.getSize();
+    }
 };

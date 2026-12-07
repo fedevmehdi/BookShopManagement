@@ -24,19 +24,24 @@
  */
 
 #pragma once
+#include "../data_structures/LinkedList.h"
 #include "../entities/Customer.h"
 
 class CustomerManager {
 private:
-    void insertCustomer(const Customer& customer);
+    LinkedList<Customer> customers;
 
 public:
+    void insertCustomer(const Customer& customer) {
+        addCustomer(customer);
+    }
+
     bool addCustomer(const Customer& customer) {
         if (!customer.isValid() || searchCustomer(customer.getCustomerId()) != nullptr) {
             return false;
         }
 
-        insertCustomer(customer);
+        customers.insertAtEnd(customer);
         return true;
     }
 
@@ -53,9 +58,37 @@ public:
         return true;
     }
 
-    bool deleteCustomer(int customerId);
-    Customer* searchCustomer(int customerId);
-    void displayAll() const;
-    void displayActiveOnly() const;
-    int getCount() const;
+    bool deleteCustomer(int customerId) {
+        Customer* existing = searchCustomer(customerId);
+        if (existing == nullptr) {
+            return false;
+        }
+
+        existing->setActive(false);
+        return true;
+    }
+
+    Customer* searchCustomer(int customerId) {
+        return customers.findIf([customerId](const Customer& customer) {
+            return customer.getCustomerId() == customerId;
+        });
+    }
+
+    void displayAll() const {
+        customers.forEach([](const Customer& customer) {
+            customer.display();
+        });
+    }
+
+    void displayActiveOnly() const {
+        customers.forEach([](const Customer& customer) {
+            if (customer.getActive()) {
+                customer.display();
+            }
+        });
+    }
+    
+    int getCount() const {
+        return customers.getSize();
+    }
 };

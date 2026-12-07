@@ -160,4 +160,12 @@ public:
     void setActive(bool active) {
         this->active = active;
     }
+
+    void display() const {
+        std::cout << "Customer ID: " << customerId << '\n'
+                  << "Full Name: " << fullname << '\n'
+                  << "Phone: " << phone << '\n'
+                  << "Address: " << address << '\n'
+                  << "Active: " << (active ? "Yes" : "No") << '\n';
+    }
 };

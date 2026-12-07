@@ -24,11 +24,12 @@
  */
 
 #pragma once
+#include "../data_structures/LinkedList.h"
 #include "../entities/Employee.h"
 
 class EmployeeManager {
 private:
-    void insertEmployee(const Employee& employee);
+    LinkedList<Employee> employees;
 
 public:
     bool addEmployee(const Employee& employee) {
@@ -36,7 +37,7 @@ public:
             return false;
         }
 
-        insertEmployee(employee);
+        employees.insertAtEnd(employee);
         return true;
     }
 
@@ -53,9 +54,33 @@ public:
         return true;
     }
 
-    bool deleteEmployee(int employeeId);
-    Employee* searchEmployee(int employeeId);
-    void displayAll() const;
-    void displayActiveOnly() const;
-    int getCount() const;
+    bool deleteEmployee(int employeeId) {
+        Employee* existing = searchEmployee(employeeId);
+        if (existing == nullptr) {
+            return false;
+        }
+
+        existing->setActive(false);
+        return true;
+    }
+    Employee* searchEmployee(int employeeId) {
+        return employees.findIf([employeeId](const Employee& employee) {
+            return employee.getEmployeeId() == employeeId;
+        });
+    }
+    void displayAll() const {
+        employees.forEach([](const Employee& employee) {
+            employee.display();
+        });
+    }
+    void displayActiveOnly() const {
+        employees.forEach([](const Employee& employee) {
+            if (employee.isActive()) {
+                employee.display();
+            }
+        });
+    }
+    int getCount() const {
+        return employees.getSize();
+    }
 };

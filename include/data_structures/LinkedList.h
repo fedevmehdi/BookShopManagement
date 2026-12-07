@@ -5,22 +5,23 @@
  * ===============
  *
  * Purpose:
- * - Primary owner of Book records.
+ * - Own values of any copyable type.
  *
  * Implementation:
  * - Singly linked list.
  *
  * State:
- * - BookNode: stores a Book and a pointer to the next node.
+ * - Node: stores a value of type T and a pointer to the next node.
  * - head: pointer to the first node; nullptr when the list is empty.
+ * - tail: pointer to the last node; nullptr when the list is empty.
  * - size: number of nodes currently in the list.
  *
  * Operations:
- * - insertAtBeginning(Book): insert a node at the head.
- * - insertAtEnd(Book): insert a node after the last node.
- * - deleteNode(id): remove the first node matching id; return success/failure.
- * - search(id): return a pointer to the matching element, or nullptr if not found.
- * - display(): display the elements from head to tail.
+ * - insertAtBeginning(value): insert a node at the head.
+ * - insertAtEnd(value): insert a node after the last node.
+ * - eraseIf(matches): remove the first matching element; return success/failure.
+ * - findIf(matches): return a pointer to the first matching element, or nullptr.
+ * - forEach(visit): pass each element to visit as a const reference.
  * - isEmpty(): return true when the list contains no nodes.
  * - getSize(): return the number of nodes.
  *
@@ -30,12 +31,11 @@
  * - Deleting the head must advance head.
  * - Deleting a missing key must leave the list unchanged.
  * - Searching for a missing key must return nullptr.
- * - Display must clearly handle an empty list.
  * - The destructor must release every allocated node.
  *
  * Ownership:
  * - The Linked List owns dynamically allocated nodes.
- * - Book objects stored in the list should remain owned by this primary collection.
+ * - Pointers to stored values stay valid until their nodes are removed.
  *
  * STL restriction:
  * - Do not use std::list, std::vector, or another STL container for the nodes.
@@ -43,36 +43,47 @@
 
 #pragma once
 
-#include <iostream>
-#include "../entities/Book.h"
-
-using namespace std;
-
-class BookNode {
-public:
-    Book book;
-    BookNode* next;
-
-    BookNode(const Book& value): book(value), next(nullptr) {}
-};
-
+template <typename T>
 class LinkedList {
-public:
+private:
+    class Node {
+    public:
+        T value;
+        Node* next;
+
+        Node(const T& value) : value(value), next(nullptr) {}
+    };
+
+    Node* head;
+    Node* tail;
     int size;
-    BookNode* head;
-    BookNode* tail;
-  
-    LinkedList(): head(nullptr), tail(nullptr), size(0) {}
-    //Addition: Copy protection
+
+public:
+    LinkedList(): head(nullptr), tail(nullptr), size(0) {};
+
+    // Disable copy constructor
     LinkedList(const LinkedList&) = delete;
-LinkedList& operator=(const LinkedList&) = delete;
+    // Disable assignment consturctor
+    LinkedList& operator=(const LinkedList&) = delete;
 
     ~LinkedList() {
         clear();
     }
 
-    void insertAtBeginning(const Book& book) {
-        BookNode* newNode = new BookNode(book);
+    template <typename Predicate>
+    T* findIf(Predicate matches) {
+        Node* current = head;
+        while (current != nullptr) {
+            if (matches(current->value)) {
+                return &current->value;
+            }
+            current = current->next;
+        }
+        return nullptr;
+    }
+
+    void insertAtBeginning(const T& value) {
+        Node* newNode = new Node(value);
         newNode->next = head;
         head = newNode;
 
@@ -83,8 +94,8 @@ LinkedList& operator=(const LinkedList&) = delete;
         size++;
     }
 
-    void insertAtEnd(const Book& book) {
-        BookNode* newNode = new BookNode(book);
+    void insertAtEnd(const T& value) {
+        Node* newNode = new Node(value);
 
         if (head == nullptr) {
             head = tail = newNode;
@@ -96,12 +107,13 @@ LinkedList& operator=(const LinkedList&) = delete;
         size++;
     }
 
-    bool deleteNode(int bookId) {
-        BookNode* previous = nullptr;
-        BookNode* current = head;
+    template <typename Predicate>
+    bool eraseIf(Predicate matches) {
+        Node* previous = nullptr;
+        Node* current = head;
 
         while (current != nullptr) {
-            if (current->book.getBookId() == bookId) {
+            if (matches(current->value)) {
                 if (previous == nullptr) {
                     head = current->next;
                 } else {
@@ -124,44 +136,24 @@ LinkedList& operator=(const LinkedList&) = delete;
         return false;
     }
 
-    Book* search(int bookId) {
-        BookNode* current = head;
-
-        while (current != nullptr) {
-            if (current->book.getBookId() == bookId) {
-                return &current->book;
-            }
-            current = current->next;
-        }
-
-        return nullptr;
-    }
-
-    void display() const {
-        if (head == nullptr) {
-            cout << "The list is empty." << endl;
-            return;
-        }
-
-        BookNode* current = head;
-        while (current != nullptr) {
-            current->book.display();
-            cout << endl;
-            current = current->next;
+    template <typename Visitor>
+    void forEach(Visitor visit) const {
+        for (const Node* current = head; current != nullptr; current = current->next) {
+            visit(current->value);
         }
     }
 
-    bool isEmpty() {
+    bool isEmpty() const {
         return head == nullptr;
     }
 
-    int getSize() {
+    int getSize() const {
         return size;
     }
 
     void clear() {
         while (head != nullptr) {
-            BookNode* nodeToDelete = head;
+            Node* nodeToDelete = head;
             head = head->next;
             delete nodeToDelete;
         }

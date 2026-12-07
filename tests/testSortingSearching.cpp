@@ -135,14 +135,11 @@ cout << "PASS: Equal prices" << endl;
 
     cout << "\n===== LINKED LIST TESTS =====" << endl;
 
-    LinkedList list;
+    LinkedList<Book> list;
     list.insertAtEnd(b1);
     list.insertAtEnd(b2);
     list.insertAtEnd(b3);
 
-
-    int originalFirst = list.head->book.getBookId();
-    int originalSecond = list.head->next->book.getBookId();
 
     // Search LinkedList
     Book* found = linearSearch(list, 102);
@@ -155,15 +152,21 @@ cout << "PASS: Equal prices" << endl;
 
     // Sorting a separate array must not change LinkedList order
     Book* temp[3] = {
-        &list.head->book,
-        &list.head->next->book,
-        &list.tail->book
+        linearSearch(list, b1.getBookId()),
+        linearSearch(list, b2.getBookId()),
+        linearSearch(list, b3.getBookId())
     };
+    const int originalOrder[] = {b1.getBookId(), b2.getBookId(), b3.getBookId()};
 
     selectionSortById(temp, 3);
 
-    assert(list.head->book.getBookId() == originalFirst);
-    assert(list.head->next->book.getBookId() == originalSecond);
+    int index = 0;
+    list.forEach([&](const Book& book) {
+        assert(index < 3);
+        assert(book.getBookId() == originalOrder[index]);
+        ++index;
+    });
+    assert(index == 3);
     cout << "PASS: Original LinkedList order unchanged" << endl;
 
     cout << "\n===== ALL TESTS PASSED =====" << endl;

@@ -40,6 +40,7 @@
 
 #pragma once
 
+#include "../entities/Book.h"
 #include "LinkedList.h"
 
 // Selection Sort by Book ID
@@ -64,7 +65,8 @@ inline void selectionSortById(Book* array[], int size) {
 }
 
 // Selection Sort by Title
-inline void selectionSortByTitle(Book* array[], int size) {
+template <typename BookType>
+inline void selectionSortByTitle(BookType* array[], int size) {
     if (array == nullptr || size <= 1) return;
 
     for (int i = 0; i < size - 1; i++) {
@@ -77,15 +79,20 @@ inline void selectionSortByTitle(Book* array[], int size) {
         }
 
         if (minIndex != i) {
-            Book* temp = array[i];
+            BookType* temp = array[i];
             array[i] = array[minIndex];
             array[minIndex] = temp;
         }
     }
 }
 
+inline void selectionSortByTitle(Book* array[], int size) {
+    selectionSortByTitle<Book>(array, size);
+}
+
 // Selection Sort by Price
-inline void selectionSortByPrice(Book* array[], int size) {
+template <typename BookType>
+inline void selectionSortByPrice(BookType* array[], int size) {
     if (array == nullptr || size <= 1) return;
 
     for (int i = 0; i < size - 1; i++) {
@@ -98,11 +105,15 @@ inline void selectionSortByPrice(Book* array[], int size) {
         }
 
         if (minIndex != i) {
-            Book* temp = array[i];
+            BookType* temp = array[i];
             array[i] = array[minIndex];
             array[minIndex] = temp;
         }
     }
+}
+
+inline void selectionSortByPrice(Book* array[], int size) {
+    selectionSortByPrice<Book>(array, size);
 }
 
 // Linear Search in Book pointer array by ID
@@ -119,18 +130,10 @@ inline int linearSearch(Book* array[], int size, int key) {
 }
 
 // Linear Search in LinkedList by ID
-inline Book* linearSearch(LinkedList& list, int key) {
-    BookNode* current = list.head;
-
-    while (current != nullptr) {
-        if (current->book.getBookId() == key) {
-            return &current->book;
-        }
-
-        current = current->next;
-    }
-
-    return nullptr;
+inline Book* linearSearch(LinkedList<Book>& list, int key) {
+    return list.findIf([key](const Book& book) {
+        return book.getBookId() == key;
+    });
 }
 
 // Binary Search in array sorted by Book ID
