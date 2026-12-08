@@ -104,6 +104,7 @@ public:
     }
 
     bool isValid() const {
+        // TODO: Validate the phone against the team-approved format.
         return employeeId > 0 &&
             !fullName.empty() &&
             !role.empty() &&

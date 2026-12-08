@@ -40,3 +40,7 @@
  * 4. Load transactions and push onto Stack (file stored chronologically so top of Stack is newest).
  * 5. Load pending order IDs and enqueue into pending Queue in original order.
  */
+
+// TODO: Implement CSV load and save. Add read-only access to manager records
+// where needed for saving. Restore transaction history without applying stock
+// changes again.

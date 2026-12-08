@@ -21,3 +21,5 @@
  * - Main must coordinate, not contain every entity implementation.
  * - Prohibited STL substitutes must not replace required manual structures.
  */
+
+// TODO: Add main() to start the system and run the menu once those services are ready.

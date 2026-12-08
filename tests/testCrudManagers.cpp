@@ -12,7 +12,12 @@
 using namespace std;
 
 int main() {
-    BookManager manager;
+    CustomerManager customers;
+    SupplierManager suppliers;
+    OrderManager orders(customers);
+    BookManager manager(suppliers, orders);
+    suppliers.addSupplier(Supplier(1, "Supplier", "5550200", "Address", true));
+    customers.addCustomer(Customer(1, "Customer", "5550100", "Address", true));
 
     Book firstBook(10, "First Book", "Author One", "Fiction", 12.50, 5, 1, true);
     manager.add(firstBook);
@@ -43,9 +48,28 @@ int main() {
         return 1;
     }
 
+    Book unknownSupplier(10, "Unknown Supplier", "Author One", "Fiction", 14.00, 7, 99, true);
+    if (manager.update(10, unknownSupplier) || found->getSupplierId() != 1) {
+        cerr << "FAIL: update accepted an unknown supplier" << endl;
+        return 1;
+    }
+    unknownSupplier.setBookId(30);
+    manager.add(unknownSupplier);
+    if (manager.searchByID(30) != nullptr || manager.getBooks().getSize() != 1) {
+        cerr << "FAIL: add accepted an unknown supplier" << endl;
+        return 1;
+    }
+
     Book secondBook(20, "Second Book", "Author Two", "History", 20.00, 2, 1, true);
     manager.add(secondBook);
 
+    orders.createOrder(Order(1, 1, 10, 1, "2026-12-09", OrderStatus::Pending));
+    manager.remove(10);
+    if (manager.searchByID(10) == nullptr) {
+        cerr << "FAIL: deleted a book with a pending order" << endl;
+        return 1;
+    }
+    orders.cancelOrder(1);
     manager.remove(10);
     if (manager.searchByID(10) != nullptr || manager.searchByID(20) == nullptr) {
         cerr << "FAIL: deleting a book or preserving another book" << endl;

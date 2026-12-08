@@ -82,6 +82,18 @@ public:
         return nullptr;
     }
 
+    template <typename Predicate>
+    const T* findIf(Predicate matches) const {
+        const Node* current = head;
+        while (current != nullptr) {
+            if (matches(current->value)) {
+                return &current->value;
+            }
+            current = current->next;
+        }
+        return nullptr;
+    }
+
     void insertAtBeginning(const T& value) {
         Node* newNode = new Node(value);
         newNode->next = head;

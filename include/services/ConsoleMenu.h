@@ -9,3 +9,5 @@
  * - Display operation success or clear error messages.
  * - Keep menu code separate from entity and data-structure logic.
  */
+
+// TODO: Add the menu loop, validate input, and dispatch choices to the system and managers.

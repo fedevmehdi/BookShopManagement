@@ -23,6 +23,7 @@
 #include "../data_structures/BST.h"
 #include "../data_structures/HashTable.h"
 #include "../data_structures/SortingSearching.h"
+#include "OrderManager.h"
 #include "SupplierManager.h"
 using namespace std;
 
@@ -31,8 +32,13 @@ private:
     LinkedList<Book> books;
     BST<Book> bst;
     HashTable htable;
-    SupplierManager* suppliers = nullptr;
+    const SupplierManager& suppliers;
+    const OrderManager& orders;
 
+public:
+    BookManager(const SupplierManager& suppliers, const OrderManager& orders)
+        : suppliers(suppliers), orders(orders) {}
+    
     void displaySorted(void (*sortBooks)(const Book*[], int)) const {
         const int count = books.getSize();
         if (count == 0) {
@@ -46,6 +52,7 @@ private:
             sortedBooks[index] = &book;
             ++index;
         });
+        
 
         sortBooks(sortedBooks.get(), count);
         for (int i = 0; i < count; ++i) {
@@ -54,19 +61,30 @@ private:
         }
     }
 
-public:
-    BookManager(){};
     void add(Book book) {
-        if(book.isValid() && bst.search(book.getBookId()) == nullptr) {
-            books.insertAtEnd(book);
-            Book* storedBook = linearSearch(books, book.getBookId());
-            bst.insert(book.getBookId(), storedBook);
-            htable.insert(book.getBookId(), storedBook);
-            return;
-        } else {
+        const int id = book.getBookId();
+        if (!book.isValid() || searchByID(id) != nullptr ||
+            suppliers.searchSupplier(book.getSupplierId()) == nullptr) {
             cout << "Failed to validate book format" << endl;
+            return;
         }
+
+        books.insertAtEnd(book);
+        Book* storedBook = linearSearch(books, id);
+        const auto matchesId = [id](const Book& stored) { return stored.getBookId() == id; };
+        try {
+            if (htable.insert(id, storedBook)) {
+                bst.insert(id, storedBook);
+                return;
+            }
+        } catch (...) {
+            htable.remove(id);
+            books.eraseIf(matchesId);
+            throw;
+        }
+        books.eraseIf(matchesId);
     }
+    
     Book* searchByID(int id) {
         auto node = bst.search(id);
         if(node==nullptr) {
@@ -82,11 +100,9 @@ public:
     }
 
     bool update(int id, Book updated) {
-        Book* existing = linearSearch(books, id);
-        if (existing == nullptr || !updated.isValid()) {
-            return false;
-        }
-        if(updated.getBookId() != id) {
+        Book* existing = searchByID(id);
+        if (existing == nullptr || updated.getBookId() != id || !updated.isValid() ||
+            suppliers.searchSupplier(updated.getSupplierId()) == nullptr) {
             return false;
         }
 
@@ -95,15 +111,22 @@ public:
     }
 
     void remove(int id) {
-        if(bst.search(id) != nullptr) {
-            htable.remove(id);
-            bst.deleteNode(id);
-            books.eraseIf([id](const Book& book) {
-                return book.getBookId() == id;
-            });
-        } else {
+        if (searchByID(id) == nullptr) {
             cout << "ID does not exists!" << endl;
+            return;
         }
+        if (orders.hasPendingOrderForBook(id)) {
+            cout << "Cannot delete a book with pending orders." << endl;
+            return;
+        }
+
+        htable.remove(id);
+        bst.deleteNode(id);
+        books.eraseIf([id](const Book& book) { return book.getBookId() == id; });
+    }
+
+    const LinkedList<Book>& getBooks() const {
+        return books;
     }
     
     void display() const {

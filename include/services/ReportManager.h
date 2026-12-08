@@ -8,3 +8,5 @@
  * - Use temporary structures for sorting/report order.
  * - Never modify primary collection ownership merely to print a report.
  */
+
+// TODO: Implement the system summary, low-stock, transaction history, and pending order reports.

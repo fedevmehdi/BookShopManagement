@@ -76,6 +76,12 @@ public:
         });
     }
 
+    const Supplier* searchSupplier(int supplierId) const {
+        return suppliers.findIf([supplierId](const Supplier& supplier) {
+            return supplier.getSupplierId() == supplierId;
+        });
+    }
+
     void displayAll() const {
         suppliers.forEach([](const Supplier& supplier) {
             supplier.display();

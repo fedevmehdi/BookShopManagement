@@ -130,4 +130,29 @@ public:
         }
         size = 0;
     }
+
+    template <typename Predicate>
+    T* findIf(Predicate predicate) {
+        if(top==nullptr) {
+            return nullptr;
+        }
+        StackNode<T>* iterator = top;
+        while(iterator != nullptr) {
+            if (predicate(iterator->data)) {
+                return &iterator->data;
+            }
+            iterator = iterator->next;
+        }
+        return nullptr;
+    }
+
+    template <typename Predicate>
+    const T* findIf(Predicate predicate) const {
+        for (const StackNode<T>* current = top; current != nullptr; current = current->next) {
+            if (predicate(current->data)) {
+                return &current->data;
+            }
+        }
+        return nullptr;
+    }
 };

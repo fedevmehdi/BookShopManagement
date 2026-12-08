@@ -53,11 +53,11 @@
 using namespace std;
 
 template <typename T>
-class Node {
+class QueueNode {
 public:
    T data;
-   Node* next;
-   Node(T data) {
+   QueueNode* next;
+   QueueNode(T data) {
       this->data = data;
       next = nullptr;
    }
@@ -66,14 +66,17 @@ public:
 template <typename T>
 class Queue {
 public:
-   Node<T>* front;
-   Node<T>* rear;
+   QueueNode<T>* front;
+   QueueNode<T>* rear;
    int size;
 
    Queue(): size(0), front(nullptr), rear(nullptr) {};
 
+   // TODO: Add a destructor that frees remaining nodes. Prevent shallow copies
+   // so two queues cannot own the same nodes.
+
    void enqueue(T data){
-      Node<T>* newNode = new Node<T>(data);
+      QueueNode<T>* newNode = new QueueNode<T>(data);
       if(front == nullptr) {
          front = rear = newNode;
       } else {
@@ -88,7 +91,7 @@ public:
          throw out_of_range("Queue is empty");
       } 
 
-      Node<T>* target = front;
+      QueueNode<T>* target = front;
       T value = target->data;
       
       front = front->next;
@@ -115,6 +118,21 @@ public:
       return rear->data;
    }
 
+   template <typename Predicate>
+   T* findIf(Predicate predicate) {
+      if(front==nullptr) {
+         return nullptr;
+      }
+      QueueNode<T>* iterator = front;
+      while(iterator != nullptr) {
+         if (predicate(iterator->data)) {
+            return &iterator->data;
+         }
+         iterator = iterator->next;
+      }
+      return nullptr;
+   }
+
    bool isEmpty() {
       if(rear == nullptr && front == nullptr) {
          return true;
@@ -129,7 +147,7 @@ public:
       if(front==nullptr) {
          throw out_of_range("Queue is empty");
       }
-      Node<T>* iterator = front;
+      QueueNode<T>* iterator = front;
       while(iterator != nullptr) {
          cout << iterator->data;
          if(iterator->next != nullptr) {
