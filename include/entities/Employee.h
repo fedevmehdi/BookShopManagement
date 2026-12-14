@@ -133,9 +133,10 @@ public:
         string field;
         int fieldIndex = 0;
         while (getline(ss, field, ',')) {
+            string::size_type length = field.size();
             switch (fieldIndex) {
                 case 0:
-                    parsedId = stoi(field);
+                    parsedId = stoi(field, &length);
                     break;
                 case 1:
                     parsedFullName = field;
@@ -147,9 +148,11 @@ public:
                     parsedPhone = field;
                     break;
                 case 4:
-                    parsedActive = stoi(field) != 0;
+                    if (field != "0" && field != "1") return false;
+                    parsedActive = field == "1";
                     break;
             }
+            if (length != field.size()) return false;
             ++fieldIndex;
         }
 

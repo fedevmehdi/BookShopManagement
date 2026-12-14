@@ -102,4 +102,8 @@ public:
     int getCount() const {
         return suppliers.getSize();
     }
+
+    const LinkedList<Supplier>& getSuppliers() const {
+        return suppliers;
+    }
 };

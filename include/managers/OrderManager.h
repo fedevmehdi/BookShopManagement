@@ -22,7 +22,7 @@ private:
     CustomerManager& customers;
 
     bool insertOrder(const Order& order) {
-        if (!order.isValid()) {
+        if (!order.isValid() || searchOrder(order.getOrderId()) != nullptr) {
             return false;
         }
         orders.enqueue(order);
@@ -49,11 +49,12 @@ public:
         if (customer == nullptr || !customer->getActive()) {
             return false;
         }
-        if (!order.isValid() || searchOrder(order.getOrderId()) != nullptr) {
-            return false;
-        }
-
         return insertOrder(order);
+    }
+
+    bool restoreOrder(const Order& order) {
+        // An existing order can belong to a customer who has since been deactivated.
+        return customers.searchCustomer(order.getCustomerId()) != nullptr && insertOrder(order);
     }
 
     bool updateOrder(int orderId, const Order& updated) {

@@ -96,4 +96,8 @@ public:
     int getCount() const {
         return customers.getSize();
     }
+
+    const LinkedList<Customer>& getCustomers() const {
+        return customers;
+    }
 };

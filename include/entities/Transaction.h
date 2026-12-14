@@ -57,6 +57,7 @@
 #include <cmath>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -83,6 +84,11 @@ private:
         std::ostringstream output;
         output << std::fixed << std::setprecision(2) << roundedCents(totalAmount) / 100;
         return output.str();
+    }
+
+    static bool readAmount(const std::string& field, double& amount) {
+        std::istringstream input(field);
+        return (input >> amount) && input.eof() && std::isfinite(amount);
     }
 
 public:
@@ -140,10 +146,13 @@ public:
     }
 
     std::string toCsvRow() const {
+        std::ostringstream priceText;
+        priceText.precision(std::numeric_limits<double>::max_digits10);
+        priceText << unitPrice;
         return std::to_string(transactionId) + "," + transactionType + "," + date + "," +
             std::to_string(bookId) + "," + std::to_string(customerId) + "," +
             std::to_string(supplierId) + "," + std::to_string(employeeId) + "," +
-            std::to_string(quantity) + "," + std::to_string(unitPrice) + "," +
+            std::to_string(quantity) + "," + priceText.str() + "," +
             formattedTotal() + "," + std::to_string(orderId);
     }
 
@@ -159,10 +168,6 @@ public:
         try {
             while (std::getline(ss, field, ',')) {
                 std::size_t length = field.size();
-                if ((fieldIndex == 8 || fieldIndex == 9) &&
-                    field.find_first_not_of("0123456789.eE+- \t\n\r\f\v") != std::string::npos) {
-                    return false;
-                }
                 switch (fieldIndex) {
                     case 0:
                         parsedTransaction.transactionId = std::stoi(field, &length);
@@ -189,10 +194,10 @@ public:
                         parsedTransaction.quantity = std::stoi(field, &length);
                         break;
                     case 8:
-                        parsedTransaction.unitPrice = std::stod(field, &length);
+                        if (!readAmount(field, parsedTransaction.unitPrice)) return false;
                         break;
                     case 9:
-                        parsedTransaction.totalAmount = std::stod(field, &length);
+                        if (!readAmount(field, parsedTransaction.totalAmount)) return false;
                         break;
                     case 10:
                         parsedTransaction.orderId = std::stoi(field, &length);

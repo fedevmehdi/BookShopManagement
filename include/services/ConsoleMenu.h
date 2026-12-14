@@ -16,6 +16,7 @@
 #include <string>
 
 #include "ConsoleInput.h"
+#include "FileManager.h"
 #include "ReportManager.h"
 
 class ConsoleMenu {
@@ -23,9 +24,21 @@ private:
     System& system;
     ConsoleInput input;
     ReportManager reports;
+    const FileManager* files;
 
-    static void printResult(bool success, const char* successMessage, const char* errorMessage) {
-        std::cout << (success ? successMessage : errorMessage) << '\n';
+    void saveChanges() const {
+        if (files != nullptr && !files->saveAll(system)) {
+            std::cerr << "Changes are still in memory. The program will try saving again.\n";
+        }
+    }
+
+    void printResult(bool success, const char* successMessage, const char* errorMessage) {
+        if (success) {
+            std::cout << successMessage << '\n';
+            saveChanges();
+        } else {
+            std::cout << errorMessage << '\n';
+        }
     }
 
     template <typename Record>
@@ -129,7 +142,7 @@ private:
         return true;
     }
 
-    static void printEditResult(bool updating, bool success) {
+    void printEditResult(bool updating, bool success) {
         if (updating) {
             printResult(success, "Record updated.", "Record could not be updated. Check the entered fields.");
         } else {
@@ -285,6 +298,9 @@ private:
 
         const int completed = orders.processPendingOrders(system.transactions, date, employeeId);
         std::cout << "Orders completed: " << completed << '\n';
+        if (completed > 0) {
+            saveChanges();
+        }
         const Order* waiting = orders.firstPendingOrder();
         if (waiting != nullptr) {
             std::cout << "Order " << waiting->getOrderId() << " could not be fulfilled. Later orders are still waiting.\n";
@@ -372,8 +388,8 @@ private:
     }
 
 public:
-    explicit ConsoleMenu(System& system, std::istream& source = std::cin)
-        : system(system), input(source), reports(system) {}
+    explicit ConsoleMenu(System& system, std::istream& source = std::cin, const FileManager* files = nullptr)
+        : system(system), input(source), reports(system), files(files) {}
 
     void run() {
         try {

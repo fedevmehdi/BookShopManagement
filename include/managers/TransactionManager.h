@@ -32,6 +32,17 @@ private:
     Stack<Transaction> history;
     int highestTransactionId = 0;
 
+    bool canAddToHistory(const Transaction& transaction) const {
+        return transaction.isValid() && searchTransaction(transaction.getTransactionId()) == nullptr;
+    }
+
+    void addToHistory(const Transaction& transaction) {
+        history.push(transaction);
+        if (transaction.getTransactionId() > highestTransactionId) {
+            highestTransactionId = transaction.getTransactionId();
+        }
+    }
+
     bool applyTransaction(const Transaction& transaction) {
         Book* book = books.searchByID(transaction.getBookId());
         if (book == nullptr || !book->isActive()) {
@@ -62,7 +73,7 @@ private:
             newStock = currentStock + quantity;
         }
 
-        history.push(transaction);
+        addToHistory(transaction);
         book->setStockQuantity(newStock);
         return true;
     }
@@ -91,16 +102,15 @@ public:
     TransactionManager& operator=(const TransactionManager&) = delete;
 
     bool recordTransaction(const Transaction& transaction) {
-        if (!transaction.isValid() || searchTransaction(transaction.getTransactionId()) != nullptr) {
-            return false;
-        }
+        return canAddToHistory(transaction) && applyTransaction(transaction);
+    }
 
-        if (!applyTransaction(transaction)) {
+    bool restoreTransaction(const Transaction& transaction) {
+        if (!canAddToHistory(transaction)) {
             return false;
         }
-        if (transaction.getTransactionId() > highestTransactionId) {
-            highestTransactionId = transaction.getTransactionId();
-        }
+        // books.csv already contains the stock after this transaction.
+        addToHistory(transaction);
         return true;
     }
 
@@ -135,6 +145,13 @@ public:
         return history.findIf([transactionId](const Transaction& transaction) {
             return transaction.getTransactionId() == transactionId;
         });
+    }
+
+    template <typename Visitor>
+    void forEachTransaction(Visitor visit) const {
+        for (const StackNode<Transaction>* current = history.top; current != nullptr; current = current->next) {
+            visit(current->data);
+        }
     }
 
     static void displayTransactionsByDate(const TransactionManager& manager, const std::string& date) {

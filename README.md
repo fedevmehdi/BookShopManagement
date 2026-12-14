@@ -10,13 +10,13 @@
 From the repository root in PowerShell, build and run the app:
 
 ```powershell
-g++ -std=c++11 -Iinclude src/main.cpp -o bookshop.exe
+g++ -std=c++17 -Iinclude src/main.cpp -o bookshop.exe
 .\bookshop.exe
 ```
 
 Add a supplier before adding books, and add a customer before placing orders
 or recording sales. Use `0` to go back from a submenu or exit from the main
-menu. Records are kept in memory for the current session.
+menu. The app saves records in `data/` and reloads them when it starts.
 
 ---
 

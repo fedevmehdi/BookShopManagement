@@ -53,6 +53,7 @@
  */
 #pragma once
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <sstream>
 
@@ -166,8 +167,11 @@ public:
     }
     // toCsvRow()/fromCsvRow() format: bookId,title,author,category,price,stockQuantity,supplierId,active
     string toCsvRow() const {
+        ostringstream priceText;
+        priceText.precision(numeric_limits<double>::max_digits10);
+        priceText << price;
         return to_string(bookId) + "," + title + "," + author + "," + category + "," +
-            to_string(price) + "," + to_string(stockQuantity) + "," +
+            priceText.str() + "," + to_string(stockQuantity) + "," +
             to_string(supplierId) + "," + (active ? "1" : "0");
     }
     bool fromCsvRow(const string& row) {
@@ -183,9 +187,10 @@ public:
         string field;
         int itx = 0; // Keep track of which item we are on
         while(getline(ss, field, ',')){
+            string::size_type length = field.size();
             switch(itx) {
                 case 0:
-                bookId = stoi(field);
+                bookId = stoi(field, &length);
                 break;
                 case 1:
                 title = field;
@@ -196,19 +201,26 @@ public:
                 case 3:
                 category = field;
                 break;
-                case 4:
-                price = stod(field);
-                break;
+                case 4: {
+                    istringstream priceField(field);
+                    if (!(priceField >> price) || !priceField.eof() ||
+                        !(price >= 0 && price <= numeric_limits<double>::max())) {
+                        return false;
+                    }
+                    break;
+                }
                 case 5:
-                stockQuantity = stoi(field);
+                stockQuantity = stoi(field, &length);
                 break;
                 case 6:
-                supplierId = stoi(field);
+                supplierId = stoi(field, &length);
                 break;
                 case 7:
-                active = stoi(field) == 0 ? false : true;
+                if (field != "0" && field != "1") return false;
+                active = field == "1";
                 break; 
             }
+            if (length != field.size()) return false;
             ++itx;
         }
 

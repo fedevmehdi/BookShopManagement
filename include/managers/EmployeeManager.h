@@ -88,4 +88,8 @@ public:
     int getCount() const {
         return employees.getSize();
     }
+
+    const LinkedList<Employee>& getEmployees() const {
+        return employees;
+    }
 };
