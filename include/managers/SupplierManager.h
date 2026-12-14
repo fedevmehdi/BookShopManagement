@@ -88,11 +88,16 @@ public:
         });
     }
     void displayActiveOnly() const {
-        suppliers.forEach([](const Supplier& supplier) {
+        bool found = false;
+        suppliers.forEach([&found](const Supplier& supplier) {
             if (supplier.isActive()) {
                 supplier.display();
+                found = true;
             }
         });
+        if (!found) {
+            std::cout << "No active suppliers to display.\n";
+        }
     }
     int getCount() const {
         return suppliers.getSize();

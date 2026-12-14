@@ -70,10 +70,18 @@ public:
    QueueNode<T>* rear;
    int size;
 
-   Queue(): size(0), front(nullptr), rear(nullptr) {};
+   Queue(): front(nullptr), rear(nullptr), size(0) {}
 
-   // TODO: Add a destructor that frees remaining nodes. Prevent shallow copies
-   // so two queues cannot own the same nodes.
+   Queue(const Queue&) = delete;
+   Queue& operator=(const Queue&) = delete;
+
+   ~Queue() {
+      while (front != nullptr) {
+         QueueNode<T>* node = front;
+         front = front->next;
+         delete node;
+      }
+   }
 
    void enqueue(T data){
       QueueNode<T>* newNode = new QueueNode<T>(data);

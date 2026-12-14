@@ -5,6 +5,21 @@
 
 ---
 
+## Run the console app
+
+From the repository root in PowerShell, build and run the app:
+
+```powershell
+g++ -std=c++11 -Iinclude src/main.cpp -o bookshop.exe
+.\bookshop.exe
+```
+
+Add a supplier before adding books, and add a customer before placing orders
+or recording sales. Use `0` to go back from a submenu or exit from the main
+menu. Records are kept in memory for the current session.
+
+---
+
 ## 1. Our Philosophy: Why This Repository is Built This Way
 
 ### 🎯 The Goal: Write 100% of the Code Ourselves

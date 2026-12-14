@@ -74,11 +74,16 @@ public:
         });
     }
     void displayActiveOnly() const {
-        employees.forEach([](const Employee& employee) {
+        bool found = false;
+        employees.forEach([&found](const Employee& employee) {
             if (employee.isActive()) {
                 employee.display();
+                found = true;
             }
         });
+        if (!found) {
+            std::cout << "No active employees to display.\n";
+        }
     }
     int getCount() const {
         return employees.getSize();

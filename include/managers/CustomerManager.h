@@ -81,11 +81,16 @@ public:
     }
 
     void displayActiveOnly() const {
-        customers.forEach([](const Customer& customer) {
+        bool found = false;
+        customers.forEach([&found](const Customer& customer) {
             if (customer.getActive()) {
                 customer.display();
+                found = true;
             }
         });
+        if (!found) {
+            std::cout << "No active customers to display.\n";
+        }
     }
     
     int getCount() const {

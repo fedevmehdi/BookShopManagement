@@ -88,18 +88,36 @@ public:
         return false;
     }
 
+    const Order* firstPendingOrder() const {
+        const QueueNode<Order>* node = orders.front;
+        while (node != nullptr) {
+            if (node->data.isPending()) {
+                return &node->data;
+            }
+            node = node->next;
+        }
+        return nullptr;
+    }
+
+    template <typename Visitor>
+    void forEachOrder(Visitor visit) const {
+        const QueueNode<Order>* node = orders.front;
+        while (node != nullptr) {
+            visit(node->data);
+            node = node->next;
+        }
+    }
+
     void displayAll() const {
-        const QueueNode<Order>* current = orders.front;
-        if (current == nullptr) {
+        if (orders.front == nullptr) {
             std::cout << "No orders to display.\n";
             return;
         }
 
-        while (current != nullptr) {
-            current->data.display();
+        forEachOrder([](const Order& order) {
+            order.display();
             std::cout << '\n';
-            current = current->next;
-        }
+        });
     }
 
     int processPendingOrders(TransactionManager& transactions, const std::string& saleDate, int employeeId = 0);

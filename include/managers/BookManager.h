@@ -61,12 +61,11 @@ public:
         }
     }
 
-    void add(Book book) {
+    bool add(Book book) {
         const int id = book.getBookId();
         if (!book.isValid() || searchByID(id) != nullptr ||
             suppliers.searchSupplier(book.getSupplierId()) == nullptr) {
-            cout << "Failed to validate book format" << endl;
-            return;
+            return false;
         }
 
         books.insertAtEnd(book);
@@ -75,7 +74,7 @@ public:
         try {
             if (htable.insert(id, storedBook)) {
                 bst.insert(id, storedBook);
-                return;
+                return true;
             }
         } catch (...) {
             htable.remove(id);
@@ -83,6 +82,7 @@ public:
             throw;
         }
         books.eraseIf(matchesId);
+        return false;
     }
     
     Book* searchByID(int id) {
@@ -110,19 +110,14 @@ public:
         return true;
     }
 
-    void remove(int id) {
-        if (searchByID(id) == nullptr) {
-            cout << "ID does not exists!" << endl;
-            return;
-        }
-        if (orders.hasPendingOrderForBook(id)) {
-            cout << "Cannot delete a book with pending orders." << endl;
-            return;
+    bool remove(int id) {
+        if (searchByID(id) == nullptr || orders.hasPendingOrderForBook(id)) {
+            return false;
         }
 
         htable.remove(id);
         bst.deleteNode(id);
-        books.eraseIf([id](const Book& book) { return book.getBookId() == id; });
+        return books.eraseIf([id](const Book& book) { return book.getBookId() == id; });
     }
 
     const LinkedList<Book>& getBooks() const {

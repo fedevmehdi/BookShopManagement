@@ -9,5 +9,19 @@
  * - Keep the menu and CRUD modules outside core coordination logic.
  */
 
-// TODO: Wire the managers and FileManager together. Load at startup and save
-// after successful changes and on exit.
+#pragma once
+
+#include "../managers/TransactionManager.h"
+
+struct System {
+    CustomerManager customers;
+    SupplierManager suppliers;
+    EmployeeManager employees;
+    OrderManager orders;
+    BookManager books;
+    TransactionManager transactions;
+
+    System()
+        : orders(customers), books(suppliers, orders),
+        transactions(books, customers, suppliers, employees) {}
+};

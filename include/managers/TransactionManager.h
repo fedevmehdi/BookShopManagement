@@ -11,6 +11,9 @@
  */
 
 #pragma once
+#include <climits>
+#include <cmath>
+
 #include "../data_structures/Stack.h"
 #include "../entities/Order.h"
 #include "../entities/Transaction.h"
@@ -53,7 +56,7 @@ private:
             newStock = currentStock - quantity;
         } else {
             const Supplier* supplier = suppliers.searchSupplier(transaction.getSupplierId());
-            if (supplier == nullptr || !supplier->isActive()) {
+            if (supplier == nullptr || !supplier->isActive() || quantity > INT_MAX - currentStock) {
                 return false;
             }
             newStock = currentStock + quantity;
@@ -62,6 +65,21 @@ private:
         history.push(transaction);
         book->setStockQuantity(newStock);
         return true;
+    }
+
+    bool recordNextTransaction(const char* type, const std::string& date, int bookId, int customerId,
+                               int supplierId, int employeeId, int quantity, double unitPrice, int orderId) {
+        if (highestTransactionId == INT_MAX) {
+            return false;
+        }
+
+        const double total = std::round(quantity * unitPrice * 100) / 100;
+        if (!std::isfinite(total)) {
+            return false;
+        }
+
+        return recordTransaction(Transaction(highestTransactionId + 1, type, date, bookId, customerId,
+                                             supplierId, employeeId, quantity, unitPrice, total, orderId));
     }
 
 public:
@@ -88,15 +106,29 @@ public:
 
     bool recordOrderSale(const Order& order, const std::string& saleDate, int employeeId = 0) {
         const Book* book = books.searchByID(order.getBookId());
-        if (book == nullptr || !order.canBeFulfilled(book->getStockQuantity()) ||
-            highestTransactionId == INT_MAX) {
+        if (book == nullptr || !order.canBeFulfilled(book->getStockQuantity())) {
             return false;
         }
 
-        const double unitPrice = book->getPrice();
-        const double total = std::round(order.getQuantity() * unitPrice * 100) / 100;
-        const Transaction sale(highestTransactionId + 1, "Sale", saleDate, order.getBookId(), order.getCustomerId(), 0, employeeId, order.getQuantity(), unitPrice, total, order.getOrderId());
-        return recordTransaction(sale);
+        return recordNextTransaction("Sale", saleDate, order.getBookId(), order.getCustomerId(), 0, employeeId, order.getQuantity(), book->getPrice(), order.getOrderId());
+    }
+
+    bool recordSale(const std::string& date, int bookId, int customerId, int employeeId, int quantity) {
+        const Book* book = books.searchByID(bookId);
+        const Customer* customer = customers.searchCustomer(customerId);
+        if (book == nullptr || customer == nullptr || !customer->getActive()) {
+            return false;
+        }
+
+        return recordNextTransaction("Sale", date, bookId, customerId, 0, employeeId, quantity, book->getPrice(), 0);
+    }
+
+    bool recordRestock(const std::string& date, int bookId, int supplierId, int employeeId, int quantity, double unitCost) {
+        return recordNextTransaction("Restock", date, bookId, 0, supplierId, employeeId, quantity, unitCost, 0);
+    }
+
+    int getCount() const {
+        return history.size;
     }
 
     const Transaction* searchTransaction(int transactionId) const {
@@ -106,23 +138,33 @@ public:
     }
 
     static void displayTransactionsByDate(const TransactionManager& manager, const std::string& date) {
+        bool found = false;
         for (const StackNode<Transaction>* current = manager.history.top;
             current != nullptr; current = current->next) {
             if (current->data.getDate() == date) {
                 current->data.display();
+                std::cout << '\n';
+                found = true;
             }
+        }
+        if (!found) {
+            std::cout << "No transactions on " << date << ".\n";
         }
     }
 
     void displayHistory() const {
+        if (history.top == nullptr) {
+            std::cout << "No transactions to display.\n";
+            return;
+        }
         for (const StackNode<Transaction>* current = history.top; current != nullptr; current = current->next) {
             current->data.display();
+            std::cout << '\n';
         }
     }
 };
 
-inline int OrderManager::processPendingOrders(TransactionManager& transactions, const std::string& saleDate,
-                                             int employeeId) {
+inline int OrderManager::processPendingOrders(TransactionManager& transactions, const std::string& saleDate, int employeeId) {
     int completed = 0;
     QueueNode<Order>* current = orders.front;
     while (current != nullptr) {
