@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "../validation/Date.h"
+
 using namespace std;
 
 class ConsoleInput {
@@ -70,7 +72,12 @@ public:
     }
 
     string date(string prompt) {
-        // Order and transaction dates are supplied as YYYY-MM-DD strings.
-        return readLine(prompt);
+        while (true) {
+            const string value = readLine(prompt);
+            if (hasDateFormat(value)) {
+                return value;
+            }
+            cout << "Enter a valid date in YYYY-MM-DD format.\n";
+        }
     }
 };

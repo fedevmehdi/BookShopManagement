@@ -17,6 +17,11 @@ g++ -std=c++17 -Iinclude src/main.cpp -o bookshop.exe
 Add a supplier before adding books, and add a customer before placing orders
 or recording sales. Use `0` to go back from a submenu or exit from the main
 menu. The app saves records in `data/` and reloads them when it starts.
+Enter order and transaction dates as `YYYY-MM-DD`, for example
+`2028-02-29`. The app prompts again if the format is wrong.
+
+Run the [test suite](docs/IMPLEMENTATION_TRACKER.md#verification-commands)
+with C++17. The persistence test uses temporary files.
 
 ---
 
@@ -26,7 +31,7 @@ menu. The app saves records in `data/` and reloads them when it starts.
 This project is for our **Data Structures and Algorithms** university course. The objective is not just to have a working application, but to **deeply understand every pointer, node, traversal, and memory allocation** so we can confidently explain every single line during our project viva/defense.
 
 ### 📝 The Blueprint / Skeleton Strategy
-**Target layout:** Keep each module's interface and implementation together in its matching header. Some module implementations are still pending; when added, they belong in the header rather than a `.cpp` file.
+**Module layout:** Each module's interface and implementation live together in its matching header. The application's entry point is `src/main.cpp`.
 
 We intentionally designed it this way so that:
 1. **Clear Roadmaps:** Every file explicitly documents its responsibilities, private members, public methods, edge cases, and relationships with other modules.
@@ -129,12 +134,12 @@ To prevent memory leaks, dangling pointers, and double-free crashes:
 
 ## 3. The Master Phased Roadmap
 
-We follow a strict gated workflow tracked in [docs/IMPLEMENTATION_TRACKER.md](docs/IMPLEMENTATION_TRACKER.md). **Do not skip ahead to future phases.**
+See the [implementation tracker](docs/IMPLEMENTATION_TRACKER.md) for test results and remaining submission work.
 
 | Phase | Milestone | Focus | How to Know It's Done |
 | :---: | :--- | :--- | :--- |
 | **Phase 1** | **Project Setup** | Folders, skeleton blueprints, documentation | ✅ Complete |
-| **Phase 2** | **Data Structures** | Custom manual data structures & independent tests | ⏳ **CURRENT FOCUS** |
+| **Phase 2** | **Data Structures** | Manually implemented data structures and independent tests | Implemented and tested |
 | **Phase 3** | **Entity Classes** | `Book`, `Customer`, `Supplier`, `Employee`, `Order`, `Transaction` | All field getters/setters, validation, CSV conversion |
 | **Phase 4** | **Book Management** | `BookManager` keeping List, BST, and Hash Table synced | Add, update, delete, search, sort books |
 | **Phase 5** | **Other Managers** | `CustomerManager`, `SupplierManager`, `EmployeeManager` | Full CRUD with soft deletion (`active = false`) |
@@ -144,24 +149,13 @@ We follow a strict gated workflow tracked in [docs/IMPLEMENTATION_TRACKER.md](do
 
 ---
 
-## 4. Current Work: Phase 2 Step-by-Step Guide
+## 4. Search and Sorting in the Application
 
-We are currently in **Phase 2**. We implement and test data structures **one by one** in this exact sequence:
-
-1. **`LinkedList`**:
-   * Open `include/data_structures/LinkedList.h` $\rightarrow$ implement node structure and list methods.
-   * Open `tests/testLinkedList.cpp` $\rightarrow$ write test assertions (empty list, head/tail insertion, deletion, search).
-   * Compile and run: `g++ -std=c++11 -Iinclude tests/testLinkedList.cpp -o testLinkedList && ./testLinkedList`.
-2. **`Stack`**:
-   * Implement in `include/data_structures/Stack.h`, test in `tests/testStack.cpp`. Verify LIFO order and underflow safety.
-3. **`Queue`**:
-   * Implement in `include/data_structures/Queue.h`, test in `tests/testQueue.cpp`. Verify FIFO order and front/rear resetting on last dequeue.
-4. **`BST`**:
-   * Implement in `include/data_structures/BST.h`, test in `tests/testBST.cpp`. Test leaf, 1-child, and 2-child (inorder successor) deletions.
-5. **`HashTable`**:
-   * Implement in `include/data_structures/HashTable.h`, test in `tests/testHashTable.cpp`. Test forced collisions and chain deletion.
-6. **`SortingSearching`**:
-   * Implement in `include/data_structures/SortingSearching.h`. Define its functions inline in the header and test selection sort and binary search in `tests/testSortingSearching.cpp`.
+Book ID lookup uses the BST. The hash table is maintained during book insertion
+and removal, and its ID lookup is exercised by `testHashTable.cpp`. Title
+lookup walks the linked list, and the console's sorted book views use
+selection sort. Binary search is exercised on an ID-sorted array in
+`testSortingSearching.cpp`, and the BST test demonstrates in-order traversal.
 
 ---
 
@@ -179,7 +173,7 @@ To get full marks and pass our viva defense, we must strictly respect these rule
    * Custom data structures should disable copy construction (`LinkedList(const LinkedList&) = delete;`) or implement a deep copy so passing by value doesn't cause a crash.
 4. 📄 **Agreed CSV & Formatting Standards:**  
    * **Delimiter:** Standard comma `,` (no commas allowed inside names or titles).
-   * **Date strings** use `YYYY-MM-DD` for orders and transactions, such as `2026-01-05`. For now, assume dates are supplied in this format. See the [date convention](docs/PROJECT_CONTEXT.md#date-strings).
+   * **Date strings** use `YYYY-MM-DD` for orders and transactions, such as `2026-01-05`. The console and CSV loaders check the format. See the [date convention](docs/PROJECT_CONTEXT.md#date-strings).
    * **Active flags** use `0` for Inactive and `1` for Active. See the [entity status convention](docs/PROJECT_CONTEXT.md#entity-status).
    * **Transaction totals** use two decimal places after multiplication. See the [rounding convention](docs/PROJECT_CONTEXT.md#transaction-totals).
    * **Optional foreign IDs:** Use `0` when an ID is not applicable.
@@ -203,3 +197,4 @@ If the user or teammate asks you (an AI assistant) for help with this codebase, 
 * Detailed Requirements & Context: [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)
 * Live Phase & Milestone Tracker: [docs/IMPLEMENTATION_TRACKER.md](docs/IMPLEMENTATION_TRACKER.md)
 * Data Files Specification: [data/README.md](data/README.md)
+* [Semester project report](docs/Book%20Shop%20Management%20System%20Report.docx)

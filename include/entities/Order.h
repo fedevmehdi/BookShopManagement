@@ -34,7 +34,7 @@
  * Required behaviour:
  * - Order ID, customer ID, and book ID must be positive.
  * - Quantity must be positive.
- * - Callers supply dates in YYYY-MM-DD format (e.g. 2026-01-05).
+ * - Dates must match the YYYY-MM-DD format.
  * - OrderStatus values are Pending (0), Completed (1), and Cancelled (2).
  * - Valid status transitions must be explicit:
  *   Pending -> Completed or Cancelled; Completed/Cancelled -> no normal change.
@@ -46,6 +46,8 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+
+#include "../validation/Date.h"
 
 enum class OrderStatus {
     Pending = 0,
@@ -95,7 +97,7 @@ public:
         return true;
     }
     bool setDate(std::string &date) {
-        if(date.empty()) return false;
+        if (!hasDateFormat(date)) return false;
         this->date = date;
         return true;
     }
@@ -109,7 +111,7 @@ public:
 
     bool isValid() const {
         return orderId > 0 && customerId > 0 && bookId > 0 && quantity > 0 &&
-            !date.empty() && status >= OrderStatus::Pending && status <= OrderStatus::Cancelled;
+            hasDateFormat(date) && status >= OrderStatus::Pending && status <= OrderStatus::Cancelled;
     }
 
     bool canBeFulfilled(int availableStock) const {

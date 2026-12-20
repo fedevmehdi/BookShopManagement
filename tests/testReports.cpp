@@ -74,7 +74,7 @@ static void testInputAndCrud(System& system) {
 
 static void testOrdersTransactionsAndReports(System& system) {
     const auto orders = runMenu(system,
-        "5\n1\n9\n20\n11\n4\n2026-02-29\n2028-02-29\n"
+        "5\n1\n9\n20\n11\n4\n29-02-2028\n2028-02-29\n"
         "1\n8\n20\n12\n1\n2028-02-29\n"
         "1\n7\n20\n11\n10\n2028-02-29\n3\n7\n"
         "2\n9\n11\n4\n2028-02-29\n6\n2028-03-01\n30\n0\n"
@@ -95,11 +95,12 @@ static void testOrdersTransactionsAndReports(System& system) {
         "6\n1\n11\n20\n4\n"
         "2\n11\n10\n2147483647\n2028-03-01\n0\n6\n"
         "2\n11\n10\n3\n2028-03-01\n0\n6\n"
-        "1\n11\n20\n1\n2028-03-01\n30\n0\n"
+        "1\n11\n20\n1\n2028-03-01,extra\n2028-03-01\n30\n0\n"
         "5\n6\n2028-03-02\n30\n0\n0\n");
     expect(transactions, "Insufficient stock. Available: 2");
     expect(transactions, "Restock rejected.");
     expect(transactions, "Restock recorded.");
+    expect(transactions, "Enter a valid date in YYYY-MM-DD format.");
     expect(transactions, "Sale recorded.");
     expect(transactions, "Orders completed: 2");
     assert(system.books.searchByID(11)->getStockQuantity() == 0);

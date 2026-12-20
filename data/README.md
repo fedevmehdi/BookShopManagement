@@ -1,19 +1,25 @@
 # Persistence Data
 
-Phase: 7 - Persistence and Integration
+Run the application from the project root so it can use the `data/` directory.
+The application creates the CSV files when it first saves. It writes records
+without column headers and replaces the saved files after a successful change
+or a clean exit.
 
-Data files are introduced only after the CSV format is confirmed.
-No runtime data or generated files belong in this folder during earlier phases.
+| File | Contents |
+| --- | --- |
+| `books.csv` | Catalog and current stock quantities |
+| `customers.csv` | Customer records |
+| `suppliers.csv` | Supplier records |
+| `employees.csv` | Employee records |
+| `orders.csv` | Pending, completed, and cancelled orders |
+| `transactions.csv` | Sales and restocks, saved oldest first |
+| `pending_queue.csv` | One pending order ID per row in FIFO order |
 
-Store order and transaction dates as `YYYY-MM-DD` (for example, `2026-01-05`) in `orders.csv`, `transactions.csv`, and any date fields in `pending_queue.csv`. See the [date rules](../docs/PROJECT_CONTEXT.md#date-strings).
+The active flag uses `0` for inactive and `1` for active. Order and transaction
+dates use `YYYY-MM-DD` format. The console rejects commas
+in text fields because rows use a comma delimiter.
 
-The `active` column in book, customer, supplier, and employee records uses `0` for Inactive and `1` for Active.
-
-Proposed future files:
-- `books.csv`
-- `customers.csv`
-- `suppliers.csv`
-- `employees.csv`
-- `orders.csv`
-- `transactions.csv`
-- `pending_queue.csv`
+If startup reports an invalid record, check the file and line named in the
+message. A date saved by an earlier version in another format needs to be
+corrected to its intended calendar date. Keep a copy of the data before editing
+it. For the full column order, see [FileManager.h](../include/services/FileManager.h).

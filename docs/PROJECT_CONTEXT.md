@@ -76,19 +76,19 @@ Verify implementation and test evidence against the requirements; do not assume 
 Managers or system-level services coordinate operations and enforce business rules. The main system should coordinate modules rather than contain every implementation detail.
 
 ### Persistence
-A centralized File Manager is proposed. Data files are proposed as text/CSV files. Exact CSV escaping and save strategy must be confirmed before implementation.
+The File Manager loads and saves seven CSV files in `data/`. It saves after successful console changes and on clean exit. Text fields entered through the console disallow commas. See the [data files](../data/README.md) for the file layout.
 
 ### Date strings
 
 Use `YYYY-MM-DD` for order and transaction dates in C++ records, console input and display, date searches, and CSV files. Use a four-digit year and two digits each for the month and day. For example, January 5, 2026 is `2026-01-05`.
 
-For now, assume all dates are supplied in this format.
+The shared date validator checks digit count and hyphen placement. The operator supplies the intended calendar date. Console entry prompts again after a format error. A saved date with the wrong format is reported with its file and line number.
 
 ### Transaction totals
 
 Assume ordinary bookshop prices, quantities, and totals. Very large values such as `20,000,000,000` are outside the project's expected inputs.
 
-Multiply the quantity by the unit price, then round the total to two decimal places using `std::round(amount * 100)`. Because the calculation uses `double`, a half-cent value such as `1.005` can round down to `1.00`. A supplied total is valid when it rounds to the same cent as the calculated total. Display and save the total with exactly two decimal places. CSV unit prices use `std::to_string()` and can lose precision beyond six decimal places.
+Multiply the quantity by the unit price, then round the total to two decimal places using `std::round(amount * 100) / 100`. Because the calculation uses `double`, a half-cent value such as `1.005` can round down to `1.00`. A supplied total is valid when it rounds to the same cent as the calculated total. Display and save the total with exactly two decimal places. CSV unit prices use enough digits to preserve the original `double` on reload.
 
 ## 5. ADT specifications
 
@@ -495,6 +495,4 @@ A module is complete only when:
 
 ---
 
-**Current stage:** Phase 1 setup and Phase 2 data structures.  
-**Immediate next task:** Complete the project skeleton, then implement and independently test the Linked List.  
-**Source of truth:** This document and the approved team blueprint. Proposed decisions require confirmation; do not treat them as instructor-mandated facts unless verified.
+**Current stage:** Phase 8, testing and submission. See the [implementation tracker](IMPLEMENTATION_TRACKER.md) for current verification and the [semester project brief](SEMESTER%20PROJECT%20details.docx) for instructor requirements.

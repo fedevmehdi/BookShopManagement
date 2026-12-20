@@ -1,86 +1,60 @@
-/*
- * Phase: 5 - Other CRUD Managers
- *
- * BookManager smoke test.
- * Customer, Supplier, and Employee manager tests can be added when those
- * managers are implemented.
- */
+// Phase 5 - Customer, supplier, and employee CRUD.
+#include <cassert>
 
-#include <iostream>
-#include "managers/BookManager.h"
+#include "managers/CustomerManager.h"
+#include "managers/EmployeeManager.h"
+#include "managers/SupplierManager.h"
 
-using namespace std;
+static void testCustomers() {
+    CustomerManager customers;
+    const Customer customer(1, "Customer", "5550100", "Address", true);
+    const Customer updated(1, "Customer", "5550101", "New address", true);
+    assert(customers.searchCustomer(1) == nullptr);
+    assert(!customers.updateCustomer(1, updated));
+    assert(customers.addCustomer(customer));
+    assert(!customers.addCustomer(customer));
+    assert(customers.updateCustomer(1, updated));
+    assert(customers.searchCustomer(1)->getPhone() == "5550101");
+    assert(!customers.deleteCustomer(2));
+    assert(customers.deleteCustomer(1));
+    assert(!customers.searchCustomer(1)->getActive());
+    assert(customers.getCount() == 1);
+}
+
+static void testSuppliers() {
+    SupplierManager suppliers;
+    const Supplier supplier(1, "Supplier", "5550200", "Address", true);
+    const Supplier updated(1, "New supplier", "5550200", "Address", true);
+    assert(suppliers.searchSupplier(1) == nullptr);
+    assert(!suppliers.updateSupplier(1, updated));
+    assert(suppliers.addSupplier(supplier));
+    assert(!suppliers.addSupplier(supplier));
+    assert(suppliers.updateSupplier(1, updated));
+    assert(suppliers.searchSupplier(1)->getName() == "New supplier");
+    assert(!suppliers.deleteSupplier(2));
+    assert(suppliers.deleteSupplier(1));
+    assert(!suppliers.searchSupplier(1)->isActive());
+    assert(suppliers.getCount() == 1);
+}
+
+static void testEmployees() {
+    EmployeeManager employees;
+    const Employee employee(1, "Employee", "Clerk", "5550300", true);
+    const Employee updated(1, "Employee", "Manager", "5550300", true);
+    assert(employees.searchEmployee(1) == nullptr);
+    assert(!employees.updateEmployee(1, updated));
+    assert(employees.addEmployee(employee));
+    assert(!employees.addEmployee(employee));
+    assert(employees.updateEmployee(1, updated));
+    assert(employees.searchEmployee(1)->getRole() == "Manager");
+    assert(!employees.deleteEmployee(2));
+    assert(employees.deleteEmployee(1));
+    assert(!employees.searchEmployee(1)->isActive());
+    assert(employees.getCount() == 1);
+}
 
 int main() {
-    CustomerManager customers;
-    SupplierManager suppliers;
-    OrderManager orders(customers);
-    BookManager manager(suppliers, orders);
-    suppliers.addSupplier(Supplier(1, "Supplier", "5550200", "Address", true));
-    customers.addCustomer(Customer(1, "Customer", "5550100", "Address", true));
-
-    Book firstBook(10, "First Book", "Author One", "Fiction", 12.50, 5, 1, true);
-    manager.add(firstBook);
-
-    Book* found = manager.searchByID(10);
-    if (found == nullptr || found->getTitle() != "First Book") {
-        cerr << "FAIL: adding or searching for a book" << endl;
-        return 1;
-    }
-
-    manager.add(Book(10, "Duplicate", "Author Two", "Fiction", 15.00, 3, 1, true));
-    if (manager.searchByID(10) != found || found->getTitle() != "First Book") {
-        cerr << "FAIL: duplicate book ID was added" << endl;
-        return 1;
-    }
-
-    Book updatedBook(10, "Updated Book", "Author One", "Fiction", 14.00, 7, 1, true);
-    if (!manager.update(10, updatedBook) ||
-        manager.searchByID(10) != found ||
-        found->getTitle() != "Updated Book") {
-        cerr << "FAIL: updating a book" << endl;
-        return 1;
-    }
-
-    Book wrongId(11, "Wrong ID", "Author One", "Fiction", 14.00, 7, 1, true);
-    if (manager.update(10, wrongId) || found->getTitle() != "Updated Book") {
-        cerr << "FAIL: update accepted a different book ID" << endl;
-        return 1;
-    }
-
-    Book unknownSupplier(10, "Unknown Supplier", "Author One", "Fiction", 14.00, 7, 99, true);
-    if (manager.update(10, unknownSupplier) || found->getSupplierId() != 1) {
-        cerr << "FAIL: update accepted an unknown supplier" << endl;
-        return 1;
-    }
-    unknownSupplier.setBookId(30);
-    manager.add(unknownSupplier);
-    if (manager.searchByID(30) != nullptr || manager.getBooks().getSize() != 1) {
-        cerr << "FAIL: add accepted an unknown supplier" << endl;
-        return 1;
-    }
-
-    Book secondBook(20, "Second Book", "Author Two", "History", 20.00, 2, 1, true);
-    manager.add(secondBook);
-
-    orders.createOrder(Order(1, 1, 10, 1, "2026-12-09", OrderStatus::Pending));
-    manager.remove(10);
-    if (manager.searchByID(10) == nullptr) {
-        cerr << "FAIL: deleted a book with a pending order" << endl;
-        return 1;
-    }
-    orders.cancelOrder(1);
-    manager.remove(10);
-    if (manager.searchByID(10) != nullptr || manager.searchByID(20) == nullptr) {
-        cerr << "FAIL: deleting a book or preserving another book" << endl;
-        return 1;
-    }
-
-    if (manager.searchByID(999) != nullptr) {
-        cerr << "FAIL: missing ID search should return nullptr" << endl;
-        return 1;
-    }
-
-    cout << "BookManager smoke test passed." << endl;
-    return 0;
+    testCustomers();
+    testSuppliers();
+    testEmployees();
 }

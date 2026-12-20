@@ -33,8 +33,41 @@
  * - Use clear pass/fail output or assertions.
  */
 
+#include <cassert>
+
+#include "entities/Book.h"
 #include "entities/Customer.h"
 #include "entities/Employee.h"
+#include "entities/Order.h"
+#include "entities/Supplier.h"
+#include "entities/Transaction.h"
+
+static void testOtherCsvRecords() {
+    Book book;
+    const string bookRow = "1,Book,Author,Fiction,12.5,4,10,1";
+    assert(book.fromCsvRow(bookRow) && book.toCsvRow() == bookRow);
+    assert(!book.fromCsvRow("1,Book,Author,Fiction,12.5,-4,10,1"));
+
+    Supplier supplier;
+    const string supplierRow = "10,Supplier,5550200,Address,0";
+    assert(supplier.fromCsvRow(supplierRow) && supplier.toCsvRow() == supplierRow);
+    assert(!supplier.fromCsvRow("10,Supplier,5550200,Address,2"));
+
+    Order order;
+    const string orderRow = "2,20,1,1,2028-02-29,0";
+    assert(order.fromCsvRow(orderRow) && order.toCsvRow() == orderRow);
+    assert(!order.fromCsvRow("2,20,1,1,29-02-2028,0"));
+    assert(order.toCsvRow() == orderRow);
+
+    Transaction transaction;
+    const string saleRow = "1,Sale,2000-02-29,1,20,0,0,2,12.5,25.00,0";
+    assert(transaction.fromCsvRow(saleRow) && transaction.toCsvRow() == saleRow);
+    assert(!transaction.fromCsvRow("1,Sale,2000-02-2a,1,20,0,0,2,12.5,25.00,0"));
+    assert(!transaction.fromCsvRow("1,Sale,2000-02-29,1,20,0,0,2,12.5,24.00,0"));
+    assert(transaction.toCsvRow() == saleRow);
+    assert(hasDateFormat("2026-02-30"));
+    assert(!hasDateFormat("2026-2-03"));
+}
 
 int main() {
     const string row = "42,Amina,555-0100,1 Main St,1";
@@ -69,5 +102,5 @@ int main() {
         return 6;
     }
 
-    return 0;
+    testOtherCsvRecords();
 }

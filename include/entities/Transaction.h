@@ -62,6 +62,8 @@
 #include <stdexcept>
 #include <string>
 
+#include "../validation/Date.h"
+
 class Transaction {
 private:
     int transactionId;
@@ -124,7 +126,7 @@ public:
     }
 
     bool isValid() const {
-        return transactionId > 0 && bookId > 0 && quantity > 0 && !date.empty() &&
+        return transactionId > 0 && bookId > 0 && quantity > 0 && hasDateFormat(date) &&
             customerId >= 0 && supplierId >= 0 && employeeId >= 0 && orderId >= 0 &&
             calculateAndVerifyTotal() &&
             ((transactionType == "Sale" && customerId > 0) ||
